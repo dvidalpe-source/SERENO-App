@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0D1321">
+<meta name="description" content="Sereno — herramientas basadas en evidencia (TCC, foco sensorial, mindfulness) para calmar la ansiedad sexual.">
+<title>Sereno · Calma la ansiedad sexual</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --noche:#0D1321;
+  --bruma:#161E31;
+  --bruma-2:#1C2540;
+  --linea:#28324E;
+  --tinta:#EAE6F4;
+  --tinta-2:#98A1BC;
+  --lavanda:#A995E0;
+  --lavanda-suave:rgba(169,149,224,.14);
+  --salvia:#79B8A0;
+  --salvia-suave:rgba(121,184,160,.14);
+  --ambar:#D9A45B;
+  --radio:18px;
+  --fuente-titulo:"Fraunces", Georgia, serif;
+  --fuente-cuerpo:"Instrument Sans", system-ui, -apple-system, sans-serif;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--noche);
+  color:var(--tinta);
+  font-family:var(--fuente-cuerpo);
+  font-size:16px;
+  line-height:1.55;
+  min-height:100dvh;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom));
+}
+h1,h2,h3{font-family:var(--fuente-titulo); font-weight:500; line-height:1.2}
+button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit}
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible{
+  outline:2px solid var(--lavanda); outline-offset:2px; border-radius:6px;
+}
+main{max-width:560px; margin:0 auto; padding:0 20px}
+
+/* ---------- Cabecera ---------- */
+header{
+  max-width:560px; margin:0 auto; padding:26px 20px 6px;
+  display:flex; align-items:baseline; justify-content:space-between;
+}
+header .marca{font-family:var(--fuente-titulo); font-size:1.45rem; letter-spacing:.3px}
+header .marca em{font-style:normal; color:var(--lavanda)}
+header .fecha{font-size:.78rem; color:var(--tinta-2)}
+
+/* ---------- Vistas ---------- */
+.vista{display:none; animation:aparece .35s ease}
+.vista.activa{display:block}
+@keyframes aparece{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+
+.saludo{margin:14px 0 4px; font-size:1.7rem}
+.sub{color:var(--tinta-2); font-size:.95rem; margin-bottom:22px}
+
+/* ---------- Orbe de respiración (firma visual) ---------- */
+.escena-orbe{
+  display:flex; flex-direction:column; align-items:center;
+  padding:8px 0 4px;
+}
+.orbe{
+  width:min(58vw,230px); aspect-ratio:1; border-radius:50%;
+  background:
+    radial-gradient(circle at 32% 30%, rgba(234,230,244,.28), transparent 42%),
+    radial-gradient(circle at 68% 72%, rgba(121,184,160,.55), transparent 58%),
+    radial-gradient(circle at 45% 55%, rgba(169,149,224,.9), rgba(93,78,152,.55) 62%, rgba(23,30,52,.2) 78%);
+  box-shadow:0 0 70px rgba(169,149,224,.22), inset 0 0 40px rgba(13,19,33,.35);
+  transform:scale(.82);
+  transition:transform 4s ease-in-out;
+  will-change:transform;
+}
+.orbe.reposo{animation:latido 8s ease-in-out infinite}
+@keyframes latido{0%,100%{transform:scale(.82)} 50%{transform:scale(.92)}}
+@media (prefers-reduced-motion: reduce){
+  .orbe.reposo{animation:none}
+  .orbe{transition-duration:.4s !important}
+  .vista{animation:none}
+}
+.indicacion{
+  margin-top:20px; text-align:center; min-height:64px;
+}
+.indicacion .fase{font-family:var(--fuente-titulo); font-size:1.5rem}
+.indicacion .cuenta{color:var(--tinta-2); font-variant-numeric:tabular-nums; font-size:.9rem; margin-top:2px}
+
+/* ---------- Chips y botones ---------- */
+.grupo-chips{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:14px 0 4px}
+.chip{
+  padding:8px 14px; border-radius:999px; font-size:.85rem; font-weight:500;
+  background:var(--bruma); border:1px solid var(--linea); color:var(--tinta-2);
+  transition:background .2s,color .2s,border-color .2s;
+}
+.chip[aria-pressed="true"]{background:var(--lavanda-suave); border-color:var(--lavanda); color:var(--tinta)}
+.etiqueta-grupo{display:block; text-align:center; font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; color:var(--tinta-2); margin-top:16px}
+
+.btn{
+  display:block; width:100%; padding:15px; margin-top:20px;
+  border-radius:14px; font-size:1rem; font-weight:600; text-align:center;
+  background:var(--lavanda); color:#171230;
+  transition:filter .2s, transform .1s;
+}
+.btn:active{transform:scale(.985)}
+.btn.secundario{background:var(--bruma); color:var(--tinta); border:1px solid var(--linea)}
+.btn.fantasma{background:none; color:var(--tinta-2); font-weight:500; margin-top:8px}
+.btn.calma{background:var(--salvia); color:#0E2119}
+
+/* ---------- Tarjetas ---------- */
+.tarjeta{
+  background:var(--bruma); border:1px solid var(--linea); border-radius:var(--radio);
+  padding:18px; margin-bottom:14px;
+}
+.tarjeta h3{font-size:1.12rem; margin-bottom:6px}
+.tarjeta p{color:var(--tinta-2); font-size:.92rem}
+.tarjeta .cuerpo-abierto{color:var(--tinta); font-size:.94rem}
+.tarjeta .cuerpo-abierto p{color:var(--tinta); margin-bottom:10px}
+.tarjeta .cuerpo-abierto ul{margin:8px 0 10px 18px; color:var(--tinta)}
+.tarjeta .cuerpo-abierto li{margin-bottom:6px; font-size:.92rem}
+.tarjeta .nota{font-size:.82rem; color:var(--tinta-2)}
+
+details.tarjeta{padding:0; overflow:hidden}
+details.tarjeta summary{
+  list-style:none; padding:18px; cursor:pointer;
+  display:flex; justify-content:space-between; align-items:center; gap:12px;
+}
+details.tarjeta summary::-webkit-details-marker{display:none}
+details.tarjeta summary h3{font-size:1.08rem}
+details.tarjeta summary .mas{color:var(--lavanda); font-size:1.3rem; transition:transform .25s; flex-shrink:0}
+details[open].tarjeta summary .mas{transform:rotate(45deg)}
+details.tarjeta .contenido{padding:0 18px 18px}
+
+.sello{
+  display:inline-block; font-size:.68rem; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--salvia); background:var(--salvia-suave); border-radius:6px;
+  padding:3px 8px; margin-bottom:8px;
+}
+.sello.morado{color:var(--lavanda); background:var(--lavanda-suave)}
+
+/* ---------- Contadores de sesiones ---------- */
+.contador-sesion{
+  display:flex; align-items:center; justify-content:space-between;
+  background:var(--bruma-2); border-radius:12px; padding:10px 14px; margin-top:12px;
+}
+.contador-sesion .num{font-family:var(--fuente-titulo); font-size:1.3rem}
+.contador-sesion .acciones{display:flex; gap:8px}
+.contador-sesion button{
+  width:38px; height:38px; border-radius:10px; font-size:1.15rem;
+  background:var(--bruma); border:1px solid var(--linea);
+}
+
+/* ---------- Formularios ---------- */
+label.campo{display:block; margin-top:14px; font-size:.85rem; color:var(--tinta-2)}
+input[type=text], textarea{
+  width:100%; margin-top:6px; padding:12px; border-radius:12px;
+  background:var(--bruma-2); border:1px solid var(--linea); color:var(--tinta);
+  font-family:inherit; font-size:.95rem; resize:vertical;
+}
+input[type=range]{width:100%; margin-top:10px; accent-color:var(--lavanda)}
+.valor-rango{font-family:var(--fuente-titulo); color:var(--lavanda); font-size:1.1rem}
+
+.registro-item{border-left:3px solid var(--lavanda); padding-left:12px; margin-top:14px}
+.registro-item .fecha-reg{font-size:.72rem; color:var(--tinta-2); text-transform:uppercase; letter-spacing:.08em}
+.registro-item p{font-size:.9rem; margin-top:3px}
+.registro-item .alt{color:var(--salvia)}
+.registro-item .borrar{font-size:.78rem; color:var(--tinta-2); margin-top:4px; text-decoration:underline}
+
+/* ---------- Superposiciones (anclaje / escaneo) ---------- */
+.capa{
+  position:fixed; inset:0; z-index:40; background:var(--noche);
+  display:none; flex-direction:column; align-items:center; justify-content:center;
+  padding:32px 24px; text-align:center;
+}
+.capa.activa{display:flex; animation:aparece .3s ease}
+.capa .paso-num{
+  font-family:var(--fuente-titulo); font-size:4.2rem; color:var(--lavanda); line-height:1;
+}
+.capa .paso-texto{font-size:1.25rem; max-width:420px; margin-top:14px; font-family:var(--fuente-titulo)}
+.capa .paso-detalle{color:var(--tinta-2); margin-top:10px; max-width:420px; font-size:.95rem}
+.capa .acciones-capa{position:fixed; left:0; right:0; bottom:calc(24px + env(safe-area-inset-bottom)); padding:0 24px; max-width:560px; margin:0 auto}
+.capa .cerrar{
+  position:fixed; top:calc(16px + env(safe-area-inset-top)); right:18px;
+  color:var(--tinta-2); font-size:.9rem; padding:8px;
+}
+.barra-progreso{width:min(70vw,320px); height:4px; background:var(--bruma-2); border-radius:99px; margin-top:26px; overflow:hidden}
+.barra-progreso i{display:block; height:100%; width:0%; background:var(--salvia); border-radius:99px; transition:width 1s linear}
+
+/* ---------- Modal inicial ---------- */
+.modal-fondo{
+  position:fixed; inset:0; z-index:60; background:rgba(7,11,20,.8);
+  display:none; align-items:flex-end; justify-content:center;
+}
+.modal-fondo.activa{display:flex}
+.modal{
+  background:var(--bruma); border:1px solid var(--linea);
+  border-radius:22px 22px 0 0; padding:26px 22px calc(26px + env(safe-area-inset-bottom));
+  max-width:560px; width:100%;
+}
+.modal h2{font-size:1.3rem; margin-bottom:10px}
+.modal p{color:var(--tinta-2); font-size:.92rem; margin-bottom:10px}
+
+/* ---------- Navegación inferior ---------- */
+nav{
+  position:fixed; left:0; right:0; bottom:0; z-index:30;
+  background:rgba(13,19,33,.92); backdrop-filter:blur(12px);
+  border-top:1px solid var(--linea);
+  padding:8px 0 calc(8px + env(safe-area-inset-bottom));
+}
+nav .interior{max-width:560px; margin:0 auto; display:flex}
+nav button{
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+  color:var(--tinta-2); font-size:.68rem; letter-spacing:.02em; padding:6px 0;
+}
+nav button svg{width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+nav button[aria-current="true"]{color:var(--lavanda)}
+
+.pie-aviso{margin:26px 0 10px; font-size:.75rem; color:var(--tinta-2); text-align:center}
+.pie-aviso a{color:var(--tinta-2)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="marca">Sere<em>no</em></div>
+  <div class="fecha" id="fechaHoy"></div>
+</header>
+
+<main>
+
+<!-- ================= VISTA CALMA ================= -->
+<section class="vista activa" id="vista-calma">
+  <h1 class="saludo">Respira. Estás a salvo.</h1>
+  <p class="sub">La ansiedad es una ola: sube, llega a su punto máximo y baja sola. Estas herramientas la ayudan a bajar más rápido.</p>
+
+  <div class="escena-orbe">
+    <div class="orbe reposo" id="orbe" aria-hidden="true"></div>
+    <div class="indicacion" aria-live="polite">
+      <div class="fase" id="faseTexto">Respiración guiada</div>
+      <div class="cuenta" id="cuentaTexto">Elige un ritmo y comienza</div>
+    </div>
+  </div>
+
+  <span class="etiqueta-grupo">Ritmo</span>
+  <div class="grupo-chips" id="chipsPatron" role="group" aria-label="Ritmo de respiración">
+    <button class="chip" data-patron="suave" aria-pressed="true">Exhalación larga 4·6</button>
+    <button class="chip" data-patron="caja" aria-pressed="false">Caja 4·4·4·4</button>
+    <button class="chip" data-patron="478" aria-pressed="false">4·7·8</button>
+  </div>
+
+  <span class="etiqueta-grupo">Duración</span>
+  <div class="grupo-chips" id="chipsDuracion" role="group" aria-label="Duración">
+    <button class="chip" data-min="1" aria-pressed="false">1 min</button>
+    <button class="chip" data-min="3" aria-pressed="true">3 min</button>
+    <button class="chip" data-min="5" aria-pressed="false">5 min</button>
+  </div>
+
+  <button class="btn calma" id="btnRespirar">Comenzar a respirar</button>
+  <button class="btn secundario" id="btnAnclaje">Anclaje 5·4·3·2·1</button>
+  <p class="pie-aviso">Exhalar más largo de lo que inhalas activa el sistema nervioso parasimpático, el freno natural del cuerpo.</p>
+</section>
+
+<!-- ================= VISTA PRÁCTICA ================= -->
+<section class="vista" id="vista-practica">
+  <h1 class="saludo">Práctica</h1>
+  <p class="sub">Ejercicios estructurados para reentrenar la atención: de la vigilancia y la exigencia, hacia la sensación presente.</p>
+
+  <div class="tarjeta">
+    <span class="sello">Mindfulness · 5 min</span>
+    <h3>Escaneo corporal</h3>
+    <p>Recorre tu cuerpo con atención amable, sin cambiar nada. Practicado con regularidad, reduce el "modo espectador" durante la intimidad.</p>
+    <button class="btn secundario" id="btnEscaneo" style="margin-top:14px">Iniciar escaneo guiado</button>
+  </div>
+
+  <h2 style="font-size:1.15rem; margin:22px 0 4px">Programa de foco sensorial</h2>
+  <p class="sub" style="margin-bottom:14px">Técnica clásica de la terapia sexual (Masters y Johnson). La regla central: <strong style="color:var(--tinta)">durante las primeras fases, el coito y el orgasmo quedan fuera del menú.</strong> Al quitar la meta, se quita la presión — y sin presión, el cuerpo vuelve a responder. Se recomienda completar al menos 6 sesiones cómodas antes de pasar de fase.</p>
+
+  <details class="tarjeta">
+    <summary><h3>Fase 1 · Contacto sin zonas sexuales</h3><span class="mas">+</span></summary>
+    <div class="contenido cuerpo-abierto">
+      <ul>
+        <li>Por turnos, una persona acaricia y la otra solo recibe (15–20 min cada una).</li>
+        <li>Se explora todo el cuerpo <em>excepto</em> genitales y pechos.</li>
+        <li>Quien recibe solo atiende a las sensaciones: temperatura, textura, presión.</li>
+        <li>No se busca excitación. Si aparece, se deja pasar sin actuar sobre ella.</li>
+        <li>Frecuencia sugerida: 2–3 veces por semana.</li>
+      </ul>
+      <p class="nota">Si notas ansiedad durante la sesión, vuelve a la respiración 4·6 sin interrumpir el contacto.</p>
+      <div class="contador-sesion">
+        <span>Sesiones completadas: <span class="num" id="numFase1">0</span></span>
+        <span class="acciones">
+          <button data-fase="f1" data-d="-1" aria-label="Restar sesión fase 1">−</button>
+          <button data-fase="f1" data-d="1" aria-label="Sumar sesión fase 1">+</button>
+        </span>
+      </div>
+    </div>
+  </details>
+
+  <details class="tarjeta">
+    <summary><h3>Fase 2 · Contacto genital sin objetivo</h3><span class="mas">+</span></summary>
+    <div class="contenido cuerpo-abierto">
+      <ul>
+        <li>Se incluyen ahora todas las zonas del cuerpo, con la misma actitud exploratoria.</li>
+        <li>Sigue prohibido buscar el orgasmo o el coito: el contacto genital es exploración, no estimulación dirigida.</li>
+        <li>Comunicar en voz baja qué se siente agradable ("más suave", "ahí sí") entrena la comunicación sexual.</li>
+        <li>Si la ansiedad sube, se regresa un paso (contacto no genital) sin considerarlo un fracaso.</li>
+      </ul>
+      <div class="contador-sesion">
+        <span>Sesiones completadas: <span class="num" id="numFase2">0</span></span>
+        <span class="acciones">
+          <button data-fase="f2" data-d="-1" aria-label="Restar sesión fase 2">−</button>
+          <button data-fase="f2" data-d="1" aria-label="Sumar sesión fase 2">+</button>
+        </span>
+      </div>
+    </div>
+  </details>
+
+  <details class="tarjeta">
+    <summary><h3>Fase 3 · Integración gradual</h3><span class="mas">+</span></summary>
+    <div class="contenido cuerpo-abierto">
+      <ul>
+        <li>Se reintroduce gradualmente la actividad sexual completa, manteniendo el foco en la sensación y no en el resultado.</li>
+        <li>Está permitido pausar, cambiar o volver a fases anteriores en cualquier momento.</li>
+        <li>La medida de éxito no es el desempeño: es la ausencia de presión y la conexión con lo que sientes.</li>
+      </ul>
+      <div class="contador-sesion">
+        <span>Sesiones completadas: <span class="num" id="numFase3">0</span></span>
+        <span class="acciones">
+          <button data-fase="f3" data-d="-1" aria-label="Restar sesión fase 3">−</button>
+          <button data-fase="f3" data-d="1" aria-label="Sumar sesión fase 3">+</button>
+        </span>
+      </div>
+    </div>
+  </details>
+
+  <div class="tarjeta">
+    <span class="sello morado">¿Sin pareja?</span>
+    <h3>Versión individual</h3>
+    <p>El mismo principio aplica en solitario: contacto corporal atento y sin meta (una ducha consciente, automasaje en brazos y piernas, atención a la respiración durante el autoerotismo sin buscar el orgasmo). El objetivo es idéntico: reconectar sensación y presente.</p>
+  </div>
+</section>
+
+<!-- ================= VISTA MENTE ================= -->
+<section class="vista" id="vista-mente">
+  <h1 class="saludo">Mente</h1>
+  <p class="sub">Terapia cognitiva aplicada: los pensamientos sobre el sexo generan más ansiedad que el sexo mismo. Aquí se examinan y se responden.</p>
+
+  <details class="tarjeta">
+    <summary><h3>Pensamientos frecuentes y sus respuestas</h3><span class="mas">+</span></summary>
+    <div class="contenido cuerpo-abierto" id="listaPensamientos"></div>
+  </details>
+
+  <div class="tarjeta">
+    <span class="sello morado">Registro de pensamiento · TCC</span>
+    <h3>Examina un pensamiento</h3>
+    <label class="campo">¿Qué pasó o va a pasar? (situación)
+      <input type="text" id="rSituacion" placeholder="Ej.: quedamos en vernos el sábado" maxlength="140">
+    </label>
+    <label class="campo">¿Qué pensamiento apareció?
+      <input type="text" id="rPensamiento" placeholder="Ej.: seguro no voy a responder y será un desastre" maxlength="180">
+    </label>
+    <label class="campo">¿Cuánta ansiedad te genera? <span class="valor-rango" id="rAnsiedadVal">50</span>/100
+      <input type="range" id="rAnsiedad" min="0" max="100" value="50">
+    </label>
+    <label class="campo">¿Qué evidencia hay en contra de ese pensamiento?
+      <textarea id="rEvidencia" rows="2" placeholder="Ej.: otras veces sí respondí; una vez no define nada; mi pareja no me ha rechazado"></textarea>
+    </label>
+    <label class="campo">Escribe una versión más realista y amable
+      <textarea id="rAlternativa" rows="2" placeholder="Ej.: puede que esté nervioso al inicio y aun así disfrutar; no necesito rendir, solo estar"></textarea>
+    </label>
+    <button class="btn" id="btnGuardarRegistro">Guardar registro</button>
+    <p class="nota" style="margin-top:10px">Releer el pensamiento alternativo antes de una situación temida reduce la anticipación ansiosa.</p>
+  </div>
+
+  <div class="tarjeta" id="tarjetaHistorial" hidden>
+    <h3>Tus registros</h3>
+    <div id="historialRegistros"></div>
+  </div>
+</section>
+
+<!-- ================= VISTA APRENDE ================= -->
+<section class="vista" id="vista-aprende">
+  <h1 class="saludo">Aprende</h1>
+  <p class="sub">Entender cómo funciona la ansiedad sexual es, en sí mismo, parte del tratamiento.</p>
+
+  <details class="tarjeta">
+    <summary><h3>El ciclo que la mantiene viva</h3><span class="mas">+</span></summary>
+    <div class="contenido cuerpo-abierto">
+      <p>Miedo a fallar → el cuerpo libera adrenalina → la adrenalina inhibe la respuesta sexual (es fisiología, no falla tuya) → "lo sabía, fallé" → más miedo la próxima vez.</p>
+      <p>La evitación alivia a corto plazo, pero confirma el miedo y lo agranda. El tratamiento rompe el ciclo por dos lados: bajando la activación (respiración, mindfulness) y quitando la exigencia (foco sensorial, TCC).</p>
+    </div>
+  </details>
+
+  <details class="tarjeta">
+    <summary><h3>"Spectatoring": el observador interno</h3><span class="mas">+</span></summary>
+    <div class="contenido cuerpo-abierto">
+      <p>Es el hábito de mirarte "desde afuera" durante la intimidad: monitorear si estás respondiendo, cómo te ves, si lo estás haciendo bien. Masters y Johnson lo identificaron como el mecanismo central de la ansiedad de desempeño.</p>
+      <p>El problema: la atención es limitada. Si está puesta en vigilarte, no está puesta en sentir — y sin sensación, la respuesta sexual se apaga. Todos los ejercicios de esta app entrenan lo contrario: devolver la atención al cuerpo.</p>
+    </div>
+  </details>
+
+  <details class="tarjeta">
+    <summary><h3>La excitación no obedece órdenes</h3><span class="mas">+</span></summary>
+    <div class="contenido cuerpo-abierto">
+      <p>La respuesta sexual depende del sistema nervioso autónomo: no se controla con voluntad, igual que no puedes ordenarle al corazón latir más lento. Exigirle al cuerpo que responda activa el sistema simpático (alerta), que es exactamente el freno de la respuesta sexual.</p>
+      <p>Por eso "esforzarse más" empeora las cosas, y "soltar la meta" las mejora. No es resignación: es usar la fisiología a tu favor.</p>
+    </div>
+  </details>
+
+  <details class="tarjeta">
+    <summary><h3>Qué dice la evidencia</h3><span class="mas">+</span></summary>
+    <div class="contenido cuerpo-abierto">
+      <ul>
+        <li><strong>TCC</strong>: la reestructuración de pensamientos catastróficos y la exposición gradual tienen respaldo sólido para la ansiedad de desempeño sexual.</li>
+        <li><strong>Foco sensorial</strong>: es el componente conductual clásico de la terapia sexual y sigue siendo primera línea en las guías clínicas.</li>
+        <li><strong>Mindfulness</strong>: los protocolos de atención plena aplicados a dificultades sexuales (línea de investigación de Lori Brotto) muestran mejoras en deseo, excitación y malestar.</li>
+        <li><strong>Respiración lenta</strong>: exhalar más largo que la inhalación aumenta la actividad parasimpática y reduce la ansiedad aguda en minutos.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="tarjeta">
+    <summary><h3>Cuándo buscar ayuda profesional</h3><span class="mas">+</span></summary>
+    <div class="contenido cuerpo-abierto">
+      <p>Esta app es una herramienta de apoyo, no un tratamiento completo. Considera consultar a un profesional si:</p>
+      <ul>
+        <li>La dificultad persiste por más de unos meses o causa malestar significativo.</li>
+        <li>Aparece en todos los contextos (también en solitario): conviene descartar causas médicas con un médico o urólogo/ginecólogo.</li>
+        <li>Hay antecedentes de experiencias sexuales dolorosas o traumáticas.</li>
+        <li>La ansiedad se extiende a otras áreas de tu vida.</li>
+      </ul>
+      <p>Un psicólogo especializado en sexualidad (sexólogo clínico) es la referencia adecuada. Pedir ayuda temprano acorta el problema.</p>
+    </div>
+  </details>
+
+  <p class="pie-aviso">Sereno ofrece información y ejercicios de apoyo basados en técnicas con respaldo científico. No sustituye la evaluación ni el tratamiento de un profesional de la salud.</p>
+</section>
+
+</main>
+
+<!-- ================= CAPA ANCLAJE ================= -->
+<div class="capa" id="capaAnclaje" role="dialog" aria-modal="true" aria-label="Ejercicio de anclaje">
+  <button class="cerrar" data-cerrar="capaAnclaje">Salir</button>
+  <div class="paso-num" id="anclajeNum">5</div>
+  <div class="paso-texto" id="anclajeTexto"></div>
+  <div class="paso-detalle" id="anclajeDetalle"></div>
+  <div class="acciones-capa">
+    <button class="btn" id="anclajeSiguiente">Siguiente</button>
+  </div>
+</div>
+
+<!-- ================= CAPA ESCANEO ================= -->
+<div class="capa" id="capaEscaneo" role="dialog" aria-modal="true" aria-label="Escaneo corporal guiado">
+  <button class="cerrar" data-cerrar="capaEscaneo">Salir</button>
+  <div class="paso-texto" id="escaneoTexto" style="font-size:1.4rem"></div>
+  <div class="paso-detalle" id="escaneoDetalle"></div>
+  <div class="barra-progreso"><i id="escaneoBarra"></i></div>
+</div>
+
+<!-- ================= MODAL BIENVENIDA ================= -->
+<div class="modal-fondo" id="modalBienvenida">
+  <div class="modal">
+    <h2>Bienvenido a Sereno</h2>
+    <p>Esta app reúne técnicas con respaldo científico —terapia cognitivo-conductual, foco sensorial, mindfulness y respiración— para reducir la ansiedad sexual.</p>
+    <p>Todo lo que escribas se guarda únicamente en este dispositivo. Nada se envía a ningún servidor.</p>
+    <p>Sereno no reemplaza a un profesional de la salud. Si el malestar es intenso o persistente, buscar ayuda especializada es el paso más efectivo.</p>
+    <button class="btn" id="btnEntendido">Entendido, comenzar</button>
+  </div>
+</div>
+
+<!-- ================= NAV ================= -->
+<nav aria-label="Secciones">
+  <div class="interior">
+    <button data-vista="vista-calma" aria-current="true">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8c2 1.5 2 6.5 0 8-2-1.5-2-6.5 0-8z"/></svg>
+      Calma
+    </button>
+    <button data-vista="vista-practica" aria-current="false">
+      <svg viewBox="0 0 24 24"><path d="M4 17c3-6 5-6 8-1s5 5 8-1"/><path d="M4 8h4M4 12h2"/></svg>
+      Práctica
+    </button>
+    <button data-vista="vista-mente" aria-current="false">
+      <svg viewBox="0 0 24 24"><path d="M9 20v-2a7 7 0 1 1 8-7c0 2-1 3-1 3l1.5 2H15v2a2 2 0 0 1-2 2z"/></svg>
+      Mente
+    </button>
+    <button data-vista="vista-aprende" aria-current="false">
+      <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M20 18v3H6.5a2.5 2.5 0 0 1 0-5"/></svg>
+      Aprende
+    </button>
+  </div>
+</nav>
+
+<script>
+/* ---------- Almacenamiento con protección ---------- */
+const guardar = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+
+/* ---------- Fecha ---------- */
+document.getElementById('fechaHoy').textContent =
+  new Date().toLocaleDateString('es-PE', {weekday:'long', day:'numeric', month:'long'});
+
+/* ---------- Navegación ---------- */
+document.querySelectorAll('nav [data-vista]').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.vista').forEach(v => v.classList.remove('activa'));
+    document.getElementById(b.dataset.vista).classList.add('activa');
+    document.querySelectorAll('nav [data-vista]').forEach(x => x.setAttribute('aria-current','false'));
+    b.setAttribute('aria-current','true');
+    window.scrollTo({top:0});
+  });
+});
+
+/* ---------- Modal de bienvenida ---------- */
+if(!guardar.get('bienvenida', false)){
+  document.getElementById('modalBienvenida').classList.add('activa');
+}
+document.getElementById('btnEntendido').addEventListener('click', () => {
+  guardar.set('bienvenida', true);
+  document.getElementById('modalBienvenida').classList.remove('activa');
+});
+
+/* ---------- Chips ---------- */
+function activarChips(contenedor){
+  contenedor.addEventListener('click', e => {
+    const chip = e.target.closest('.chip'); if(!chip) return;
+    contenedor.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed','false'));
+    chip.setAttribute('aria-pressed','true');
+  });
+}
+activarChips(document.getElementById('chipsPatron'));
+activarChips(document.getElementById('chipsDuracion'));
+
+/* ---------- Motor de respiración ---------- */
+const patrones = {
+  suave: [['Inhala', 4, 1], ['Exhala', 6, .82]],
+  caja:  [['Inhala', 4, 1], ['Sostén', 4, 1], ['Exhala', 4, .82], ['Espera', 4, .82]],
+  '478': [['Inhala', 4, 1], ['Sostén', 7, 1], ['Exhala', 8, .82]]
+};
+const orbe = document.getElementById('orbe');
+const faseTexto = document.getElementById('faseTexto');
+const cuentaTexto = document.getElementById('cuentaTexto');
+const btnRespirar = document.getElementById('btnRespirar');
+let respirando = false, temporizadores = [];
+
+function limpiarTemporizadores(){ temporizadores.forEach(t => clearTimeout(t)); temporizadores = []; }
+
+function detenerRespiracion(mensaje){
+  respirando = false;
+  limpiarTemporizadores();
+  orbe.classList.add('reposo');
+  orbe.style.transition = ''; orbe.style.transform = '';
+  faseTexto.textContent = mensaje || 'Respiración guiada';
+  cuentaTexto.textContent = mensaje ? 'Nota cómo está tu cuerpo ahora' : 'Elige un ritmo y comienza';
+  btnRespirar.textContent = 'Comenzar a respirar';
+  btnRespirar.classList.add('calma');
+}
+
+btnRespirar.addEventListener('click', () => {
+  if(respirando){ detenerRespiracion(); return; }
+  const clave = document.querySelector('#chipsPatron .chip[aria-pressed="true"]').dataset.patron;
+  const minutos = +document.querySelector('#chipsDuracion .chip[aria-pressed="true"]').dataset.min;
+  const pasos = patrones[clave];
+  const fin = Date.now() + minutos * 60000;
+  respirando = true;
+  btnRespirar.textContent = 'Detener';
+  btnRespirar.classList.remove('calma');
+  orbe.classList.remove('reposo');
+
+  function ciclo(i){
+    if(!respirando) return;
+    if(Date.now() >= fin){
+      detenerRespiracion('Bien hecho');
+      if(navigator.vibrate) navigator.vibrate([60,60,60]);
+      return;
+    }
+    const [nombre, seg, escala] = pasos[i % pasos.length];
+    faseTexto.textContent = nombre;
+    orbe.style.transition = `transform ${seg}s ease-in-out`;
+    orbe.style.transform = `scale(${escala})`;
+    let restante = seg;
+    cuentaTexto.textContent = restante;
+    for(let s = 1; s < seg; s++){
+      temporizadores.push(setTimeout(() => { if(respirando) cuentaTexto.textContent = seg - s; }, s * 1000));
+    }
+    temporizadores.push(setTimeout(() => ciclo(i + 1), seg * 1000));
+  }
+  ciclo(0);
+});
+
+/* ---------- Anclaje 5·4·3·2·1 ---------- */
+const pasosAnclaje = [
+  [5, 'Nombra 5 cosas que puedes ver', 'Mira a tu alrededor con calma. Colores, formas, luz. Nómbralas mentalmente, una por una.'],
+  [4, 'Nota 4 cosas que puedes tocar', 'La textura de tu ropa, la temperatura del aire, el peso de tu cuerpo sobre el asiento.'],
+  [3, 'Identifica 3 sonidos', 'Cercanos o lejanos. No los juzgues, solo regístralos.'],
+  [2, 'Percibe 2 olores', 'Si no encuentras ninguno, dos olores que te agraden y puedas recordar.'],
+  [1, 'Un sabor, o una respiración profunda', 'Nota el sabor en tu boca, o inhala hondo y suelta el aire lentamente.'],
+];
+const capaAnclaje = document.getElementById('capaAnclaje');
+let pasoAnclaje = 0;
+function pintarAnclaje(){
+  const [n, t, d] = pasosAnclaje[pasoAnclaje];
+  document.getElementById('anclajeNum').textContent = n;
+  document.getElementById('anclajeTexto').textContent = t;
+  document.getElementById('anclajeDetalle').textContent = d;
+  document.getElementById('anclajeSiguiente').textContent =
+    pasoAnclaje === pasosAnclaje.length - 1 ? 'Terminar' : 'Siguiente';
+}
+document.getElementById('btnAnclaje').addEventListener('click', () => {
+  pasoAnclaje = 0; pintarAnclaje(); capaAnclaje.classList.add('activa');
+});
+document.getElementById('anclajeSiguiente').addEventListener('click', () => {
+  if(pasoAnclaje < pasosAnclaje.length - 1){ pasoAnclaje++; pintarAnclaje(); }
+  else capaAnclaje.classList.remove('activa');
+});
+
+/* ---------- Escaneo corporal ---------- */
+const pasosEscaneo = [
+  ['Tu respiración', 'Cierra los ojos si quieres. Nota el aire entrando y saliendo, sin cambiarlo.', 40],
+  ['Tus pies', 'Lleva la atención a las plantas de los pies. Contacto, temperatura, hormigueo. Lo que haya.', 40],
+  ['Tus piernas', 'Sube lentamente por pantorrillas y muslos. Solo observa las sensaciones.', 40],
+  ['Pelvis y abdomen', 'Zona donde la ansiedad suele tensarse. Obsérvala sin juzgar y sin exigirle nada.', 50],
+  ['Tu pecho', 'Nota el movimiento de la respiración en el pecho. Si hay tensión, solo reconócela.', 40],
+  ['Manos y brazos', 'Recorre dedos, palmas, antebrazos. ¿Calor? ¿Peso? ¿Nada? Todo cuenta.', 40],
+  ['Tu rostro', 'Suelta la mandíbula, la frente, los ojos. Deja que la cara descanse.', 30],
+  ['El cuerpo completo', 'Siente el cuerpo entero como una sola presencia, respirando. Quédate aquí.', 40],
+];
+const capaEscaneo = document.getElementById('capaEscaneo');
+let escaneoActivo = false, escaneoTimers = [];
+function detenerEscaneo(){
+  escaneoActivo = false;
+  escaneoTimers.forEach(t => clearTimeout(t)); escaneoTimers = [];
+  capaEscaneo.classList.remove('activa');
+  document.getElementById('escaneoBarra').style.width = '0%';
+}
+document.getElementById('btnEscaneo').addEventListener('click', () => {
+  capaEscaneo.classList.add('activa');
+  escaneoActivo = true;
+  const total = pasosEscaneo.reduce((a, p) => a + p[2], 0);
+  let acumulado = 0;
+  const barra = document.getElementById('escaneoBarra');
+  pasosEscaneo.forEach(([t, d, seg], i) => {
+    escaneoTimers.push(setTimeout(() => {
+      if(!escaneoActivo) return;
+      document.getElementById('escaneoTexto').textContent = t;
+      document.getElementById('escaneoDetalle').textContent = d;
+    }, acumulado * 1000));
+    acumulado += seg;
+    escaneoTimers.push(setTimeout(() => {
+      if(escaneoActivo) barra.style.width = Math.round(acumulado / total * 100) + '%';
+    }, acumulado * 1000 - 500));
+  });
+  escaneoTimers.push(setTimeout(() => {
+    if(!escaneoActivo) return;
+    document.getElementById('escaneoTexto').textContent = 'Escaneo completo';
+    document.getElementById('escaneoDetalle').textContent = 'Abre los ojos con calma. Esta atención es la misma que llevarás a la intimidad.';
+    if(navigator.vibrate) navigator.vibrate([60,60,60]);
+  }, acumulado * 1000));
+});
+document.querySelectorAll('[data-cerrar]').forEach(b => {
+  b.addEventListener('click', () => {
+    const capa = document.getElementById(b.dataset.cerrar);
+    if(b.dataset.cerrar === 'capaEscaneo') detenerEscaneo();
+    else capa.classList.remove('activa');
+  });
+});
+
+/* ---------- Contadores foco sensorial ---------- */
+function pintarFases(){
+  ['f1','f2','f3'].forEach((f, i) => {
+    document.getElementById('numFase' + (i+1)).textContent = guardar.get('fs_' + f, 0);
+  });
+}
+pintarFases();
+document.querySelectorAll('[data-fase]').forEach(b => {
+  b.addEventListener('click', () => {
+    const f = b.dataset.fase;
+    const v = Math.max(0, guardar.get('fs_' + f, 0) + (+b.dataset.d));
+    guardar.set('fs_' + f, v);
+    pintarFases();
+  });
+});
+
+/* ---------- Pensamientos frecuentes (TCC) ---------- */
+const pensamientos = [
+  ['“Voy a fallar y será un desastre”',
+   'Catastrofización. Una respuesta sexual variable es normal en todo el mundo. Un mal momento no es un desastre: es un dato, y ni siquiera predice el siguiente.'],
+  ['“Si no funciono, me va a rechazar”',
+   'Lectura de mente. No puedes saber lo que otra persona pensará. La mayoría de las parejas valoran la conexión y la comunicación mucho más que el desempeño puntual.'],
+  ['“Tengo que rendir perfecto”',
+   'Exigencia rígida. El sexo no es un examen con nota. Cambiar “tengo que” por “me gustaría” baja la presión — y menos presión es, literalmente, más respuesta.'],
+  ['“Mi cuerpo me traiciona”',
+   'Etiquetado. Tu cuerpo no te traiciona: responde con precisión a la señal de alarma que recibe. Cuando la alarma baja, la respuesta vuelve. Es el mismo cuerpo de siempre.'],
+  ['“Ya me pasó una vez, va a pasar siempre”',
+   'Sobregeneralización. Un episodio aislado es de lo más común (cansancio, alcohol, estrés). Es la vigilancia posterior —no el episodio— la que lo convierte en patrón.'],
+];
+document.getElementById('listaPensamientos').innerHTML = pensamientos.map(([p, r]) =>
+  `<p style="margin-bottom:2px"><strong>${p}</strong></p><p style="color:var(--tinta-2); margin-bottom:14px">${r}</p>`
+).join('');
+
+/* ---------- Registro de pensamientos ---------- */
+const rAnsiedad = document.getElementById('rAnsiedad');
+rAnsiedad.addEventListener('input', () => {
+  document.getElementById('rAnsiedadVal').textContent = rAnsiedad.value;
+});
+function pintarHistorial(){
+  const regs = guardar.get('registros', []);
+  const tarjeta = document.getElementById('tarjetaHistorial');
+  tarjeta.hidden = regs.length === 0;
+  document.getElementById('historialRegistros').innerHTML = regs.map((r, i) => `
+    <div class="registro-item">
+      <div class="fecha-reg">${r.fecha} · ansiedad ${r.ansiedad}/100</div>
+      <p><strong>${r.pensamiento}</strong></p>
+      ${r.alternativa ? `<p class="alt">→ ${r.alternativa}</p>` : ''}
+      <button class="borrar" data-borrar="${i}">Eliminar</button>
+    </div>`).join('');
+  document.querySelectorAll('[data-borrar]').forEach(b => {
+    b.addEventListener('click', () => {
+      const lista = guardar.get('registros', []);
+      lista.splice(+b.dataset.borrar, 1);
+      guardar.set('registros', lista);
+      pintarHistorial();
+    });
+  });
+}
+pintarHistorial();
+document.getElementById('btnGuardarRegistro').addEventListener('click', () => {
+  const pensamiento = document.getElementById('rPensamiento').value.trim();
+  if(!pensamiento){ document.getElementById('rPensamiento').focus(); return; }
+  const regs = guardar.get('registros', []);
+  regs.unshift({
+    fecha: new Date().toLocaleDateString('es-PE', {day:'numeric', month:'short'}),
+    situacion: document.getElementById('rSituacion').value.trim(),
+    pensamiento,
+    ansiedad: rAnsiedad.value,
+    evidencia: document.getElementById('rEvidencia').value.trim(),
+    alternativa: document.getElementById('rAlternativa').value.trim(),
+  });
+  guardar.set('registros', regs.slice(0, 30));
+  ['rSituacion','rPensamiento','rEvidencia','rAlternativa'].forEach(id => document.getElementById(id).value = '');
+  rAnsiedad.value = 50; document.getElementById('rAnsiedadVal').textContent = '50';
+  pintarHistorial();
+});
+
+/* ---------- Mantener la pantalla activa (Wake Lock) ---------- */
+let bloqueoPantalla = null;
+async function pedirWakeLock(){
+  if(!('wakeLock' in navigator)) return;
+  try {
+    bloqueoPantalla = await navigator.wakeLock.request('screen');
+    bloqueoPantalla.addEventListener('release', () => { bloqueoPantalla = null; });
+  } catch(e){ /* batería baja o permiso denegado: continuar sin bloqueo */ }
+}
+pedirWakeLock();
+// El sistema libera el bloqueo al cambiar de app; se readquiere al volver
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible' && !bloqueoPantalla) pedirWakeLock();
+});
+
+/* ---------- Service worker ---------- */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
